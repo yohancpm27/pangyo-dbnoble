@@ -262,7 +262,7 @@
 <script>
 (function () {
   // 관리사무소 업로드 주소: Google Apps Script 웹 앱을 배포한 뒤 받은 주소(…/exec)를 넣는다.
-  const UPLOAD_URL = '';
+  const UPLOAD_URL = 'https://script.google.com/macros/s/AKfycbzT9bz1t49f-fuo8wOV-JkMhrBHog_rd1sEYwF8xqz9Vw_5TxpmeCshncLBYHCuu5V-/exec';
 
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
