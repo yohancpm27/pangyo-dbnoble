@@ -4,8 +4,40 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>판교대방노블랜드 관리사무소</title>
+<style>
+  :root { --ink:#1d2530; --muted:#5b6673; --line:#d9dee4; --accent:#1f4e79; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; color: var(--ink); background: #f4f6f8;
+    font-family: "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
+    font-size: 17px; line-height: 1.6;
+  }
+  header { background: var(--accent); color: #fff; padding: 28px 20px; }
+  header h1 { margin: 0 auto; max-width: 720px; font-size: 24px; }
+  main { max-width: 720px; margin: 0 auto; padding: 24px 20px; }
+  h2 { font-size: 18px; color: var(--muted); margin: 0 0 12px; }
+  .menu { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; }
+  .menu a {
+    display: block; padding: 18px 20px; background: #fff; border: 1px solid var(--line);
+    border-radius: 10px; color: var(--ink); text-decoration: none;
+  }
+  .menu a:hover, .menu a:focus-visible { border-color: var(--accent); outline: none; }
+  .menu strong { display: block; font-size: 19px; color: var(--accent); }
+  .menu span { color: var(--muted); font-size: 16px; }
+</style>
 </head>
 <body>
-<h1>판교대방노블랜드 관리사무소</h1>
+<header><h1>판교대방노블랜드 관리사무소</h1></header>
+<main>
+  <h2>메뉴</h2>
+  <ul class="menu">
+    <li>
+      <a href="resident-register.html">
+        <strong>입주자명부 작성</strong>
+        <span>입주자명부를 온라인으로 작성하고 서명한 뒤 PDF로 저장합니다.</span>
+      </a>
+    </li>
+  </ul>
+</main>
 </body>
 </html>
