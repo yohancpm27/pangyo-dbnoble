@@ -262,6 +262,8 @@
 <script>
 (function () {
   // 관리사무소 업로드 주소: Google Apps Script 웹 앱을 배포한 뒤 받은 주소(…/exec)를 넣는다.
+  // PDF 열기 비밀번호
+  const PDF_PASSWORD = '0986';
   const UPLOAD_URL = 'https://script.google.com/macros/s/AKfycbzT9bz1t49f-fuo8wOV-JkMhrBHog_rd1sEYwF8xqz9Vw_5TxpmeCshncLBYHCuu5V-/exec';
 
   const $ = (id) => document.getElementById(id);
@@ -512,7 +514,8 @@
       if (document.fonts && document.fonts.ready) await document.fonts.ready;
       const shot = await html2canvas(host.firstElementChild, { scale: 2, backgroundColor: '#ffffff', logging: false });
       const { jsPDF } = window.jspdf;
-      const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+      const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4',
+        encryption: { userPassword: PDF_PASSWORD, ownerPassword: PDF_PASSWORD, userPermissions: ['print'] } });
       const pw = 210, ph = 297, margin = 6;
       let w = pw - margin * 2, h = w * shot.height / shot.width;
       if (h > ph - margin * 2) { h = ph - margin * 2; w = h * shot.width / shot.height; }
@@ -520,7 +523,8 @@
       pdf.addImage(img, 'JPEG', (pw - w) / 2, margin, w, h);
       pdf.setProperties({ title: '입주자명부', creator: '판교대방노블랜드 관리사무소' });
       const t = new Date();
-      const fname = `${t.getFullYear()}${pad(t.getMonth() + 1)}${pad(t.getDate())}_${$('dong').value}_${$('ho').value}_${pad(t.getHours())}${pad(t.getMinutes())}${pad(t.getSeconds())}.pdf`;
+      const safeName = $('name').value.trim().replace(/[\\/:*?"<>|\s_]+/g, '').slice(0, 20);
+      const fname = `${String(t.getFullYear()).slice(2)}${pad(t.getMonth() + 1)}${pad(t.getDate())}_${$('dong').value}동_${$('ho').value}호_${safeName}_${pad(t.getHours())}${pad(t.getMinutes())}${pad(t.getSeconds())}.pdf`;
       made = { fname, b64: pdf.output('datauristring').split(',')[1] };
       $('upload').disabled = false; $('upload').textContent = '관리사무소 제출 (업로드)';
       $('upStatus').textContent = ''; $('upStatus').className = '';

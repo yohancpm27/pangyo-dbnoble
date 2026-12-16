@@ -12,8 +12,8 @@ const FOLDER_ID = '여기에_폴더_ID를_넣으세요';
 // 받을 수 있는 최대 크기 (10 MB)
 const MAX_BYTES = 10 * 1024 * 1024;
 
-// 파일명 형식: 작성일_동_호_작성시간.pdf  예) 20261216_101_1203_142530.pdf
-const NAME_PATTERN = /^\d{8}_\d{1,5}_\d{1,5}_\d{6}\.pdf$/;
+// 파일명 형식: 작성일(yymmdd)_동_호_입주자명_작성시간(hhmmss).pdf  예) 261216_101동_1203호_홍길동_142530.pdf
+const NAME_PATTERN = /^\d{6}_\d{1,5}동_\d{1,5}호_[^\\/:*?"<>|_\s]{1,20}_\d{6}\.pdf$/;
 
 function doPost(e) {
   try {
