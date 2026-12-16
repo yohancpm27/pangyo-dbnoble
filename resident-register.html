@@ -64,6 +64,10 @@
   button { font: inherit; font-size: 20px; padding: 12px 20px; border-radius: 8px; border: 1px solid #b9c1ca; background: #fff; color: var(--ink); cursor: pointer; }
   button.primary { background: var(--accent); color: #fff; border-color: var(--accent); font-weight: 700; padding: 18px 22px; font-size: 24px; width: 100%; }
   button:disabled { opacity: .6; cursor: wait; }
+  button.test { width: 100%; margin: 0 0 16px; border: 2px dashed #8a6d00; color: #6b5400; background: #fffbea; font-weight: 700; }
+  button.upload { background: #1f7a3d; border-color: #1f7a3d; color: #fff; font-weight: 700; font-size: 23px; padding: 16px 22px; flex: 1 1 100%; }
+  #upStatus { font-size: 20px; font-weight: 700; margin: 4px 0 12px; }
+  #upStatus.ok { color: #1f7a3d; } #upStatus.fail { color: var(--error); } #upStatus.busy { color: var(--muted); }
   #result { display: none; }
   #result.show { display: block; }
   #result img { width: 100%; border: 1px solid var(--line); border-radius: 6px; }
@@ -98,9 +102,10 @@
 <body>
 <header><div class="wrap"><a href="./" aria-label="처음으로">&#8592;</a><h1>입주자명부 작성</h1></div></header>
 <main>
-  <p class="intro">[별지 제1호 서식] 입주자명부(제9조제3항 관련)를 작성합니다. <span class="req"></span> 표시는 필수 항목입니다. 입력한 내용은 이 기기 안에서만 처리되며 서버로 전송되지 않습니다.</p>
+  <p class="intro">[별지 제1호 서식] 입주자명부(제9조제3항 관련)를 작성합니다. <span class="req"></span> 표시는 필수 항목입니다. 입력한 내용은 마지막에 <b>관리사무소 제출</b> 버튼을 누를 때에만 관리사무소로 전송됩니다.</p>
 
   <form id="form" novalidate>
+    <button type="button" class="test" id="testFill">테스트 작성 (예시 내용 자동 입력)</button>
     <section class="card">
       <h2>세대주</h2>
       <div class="grid">
@@ -240,11 +245,12 @@
 
   <section class="card" id="result" style="margin-top:16px">
     <h2>PDF가 만들어졌습니다</h2>
-    <p class="notice">파일이 자동으로 내려받아지지 않으면 아래 버튼을 누르세요. 출력하거나 관리사무소에 제출해 주세요.</p>
-    <div class="btns" style="margin-bottom:12px">
-      <a id="dl" href="#" download><button type="button">PDF 내려받기</button></a>
+    <p class="notice">아래 미리보기에서 내용을 확인한 뒤 <b>관리사무소 제출</b>을 눌러 주세요.</p>
+    <div class="btns" style="margin-bottom:8px">
+      <button type="button" class="upload" id="upload">관리사무소 제출 (업로드)</button>
       <button type="button" id="edit">내용 고치기</button>
     </div>
+    <p id="upStatus" role="status" aria-live="polite"></p>
     <img id="preview" alt="작성된 입주자명부 미리보기">
   </section>
 </main>
@@ -255,6 +261,9 @@
 <script src="vendor/jspdf.umd.min.js"></script>
 <script>
 (function () {
+  // 관리사무소 업로드 주소: Google Apps Script 웹 앱을 배포한 뒤 받은 주소(…/exec)를 넣는다.
+  const UPLOAD_URL = '';
+
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const now = new Date();
@@ -490,7 +499,7 @@
     </div>`;
   }
 
-  let lastUrl = null;
+  let made = null;
   $('form').addEventListener('submit', async (e) => {
     e.preventDefault();
     if (!validate()) return;
@@ -510,16 +519,15 @@
       const img = shot.toDataURL('image/jpeg', 0.92);
       pdf.addImage(img, 'JPEG', (pw - w) / 2, margin, w, h);
       pdf.setProperties({ title: '입주자명부', creator: '판교대방노블랜드 관리사무소' });
-      const fname = `입주자명부_${$('dong').value}동${$('ho').value}호_${$('name').value.trim()}.pdf`;
-      const blob = pdf.output('blob');
-      if (lastUrl) URL.revokeObjectURL(lastUrl);
-      lastUrl = URL.createObjectURL(blob);
-      $('dl').href = lastUrl; $('dl').download = fname;
+      const t = new Date();
+      const fname = `${t.getFullYear()}${pad(t.getMonth() + 1)}${pad(t.getDate())}_${$('dong').value}_${$('ho').value}_${pad(t.getHours())}${pad(t.getMinutes())}${pad(t.getSeconds())}.pdf`;
+      made = { fname, b64: pdf.output('datauristring').split(',')[1] };
+      $('upload').disabled = false; $('upload').textContent = '관리사무소 제출 (업로드)';
+      $('upStatus').textContent = ''; $('upStatus').className = '';
       $('preview').src = img;
       $('form').style.display = 'none';
       $('result').classList.add('show');
       window.scrollTo({ top: 0 });
-      $('dl').click();
       host.innerHTML = '';
     } catch (err) {
       console.error(err);
@@ -528,6 +536,62 @@
       btn.disabled = false; btn.textContent = 'PDF 만들기';
     }
   });
+  $('upload').addEventListener('click', async () => {
+    const st = $('upStatus'), ub = $('upload');
+    if (!made) return;
+    if (!UPLOAD_URL) { st.className = 'fail'; st.textContent = '업로드 주소가 아직 설정되지 않았습니다. 관리사무소에 문의해 주세요.'; return; }
+    ub.disabled = true; ub.textContent = '제출하는 중…';
+    st.className = 'busy'; st.textContent = '관리사무소로 보내고 있습니다. 잠시만 기다려 주세요.';
+    try {
+      const res = await fetch(UPLOAD_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ filename: made.fname, pdf: made.b64 }),
+      });
+      const out = await res.json();
+      if (!out.ok) throw new Error(out.error || 'upload failed');
+      st.className = 'ok'; st.textContent = `제출되었습니다. (파일: ${out.name || made.fname})`;
+      ub.textContent = '제출 완료';
+    } catch (err) {
+      console.error(err);
+      st.className = 'fail'; st.textContent = '제출하지 못했습니다. 인터넷 연결을 확인하고 다시 눌러 주세요.';
+      ub.disabled = false; ub.textContent = '다시 제출하기';
+    }
+  });
+
+  // 테스트 작성: 예시 내용과 예시 서명을 채운다
+  $('testFill').addEventListener('click', () => {
+    const set = (id, v) => { $(id).value = v; };
+    set('dong', '101'); set('ho', '1203'); set('moveIn', todayIso); set('name', '홍길동');
+    set('birth', '1980-05-17'); set('phone1', '010-1234-5678'); set('phone2', '');
+    set('car1', '12가3456'); set('carType1', '쏘나타'); set('car2', ''); set('carType2', '');
+    fam.innerHTML = '';
+    [['배우자', '김영희', '1982', '010-2345-6789'], ['자녀', '홍철수', '2010', '']].forEach((f, i) => {
+      addFamily(false);
+      const it = fam.querySelectorAll('.fam-item')[i];
+      it.querySelector('.famRel').value = f[0]; it.querySelector('.famName').value = f[1];
+      it.querySelector('.famBirth').value = f[2]; it.querySelector('.famPhone').value = f[3];
+    });
+    document.querySelector('input[name=kind][value=user]').checked = true;
+    $('ownerBox').classList.add('show');
+    set('ownerName', '이소유'); set('ownerPhone', '010-9876-5432'); set('ownerAddr', '경기도 성남시 분당구 예시로 00');
+    document.querySelector('input[name=consent1][value=yes]').checked = true;
+    document.querySelector('input[name=consent2][value=yes]').checked = true;
+    updateSigFor();
+    // 예시 서명
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    const r = canvas.getBoundingClientRect();
+    ctx.beginPath();
+    for (let i = 0; i <= 60; i++) {
+      const x = r.width * 0.2 + i * (r.width * 0.6 / 60), y = r.height * 0.55 + Math.sin(i / 4) * r.height * 0.18;
+      i ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
+    }
+    ctx.stroke();
+    signed = true; $('sigWrap').classList.add('signed');
+    document.querySelectorAll('[data-req]').forEach((f) => f.classList.remove('invalid'));
+    $('makePdf').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  });
+
   $('edit').addEventListener('click', () => {
     $('result').classList.remove('show');
     $('form').style.display = '';
