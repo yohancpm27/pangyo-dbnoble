@@ -4,69 +4,77 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>입주자명부 작성 | 판교대방노블랜드 관리사무소</title>
+<link rel="stylesheet" href="fonts/pretendard/pretendardvariable-dynamic-subset.css">
 <style>
   :root { --ink:#1d2530; --muted:#5b6673; --line:#d9dee4; --accent:#1f4e79; --error:#b42318; --bg:#f4f6f8; }
   * { box-sizing: border-box; }
   body {
     margin: 0; color: var(--ink); background: var(--bg);
-    font-family: "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
-    font-size: 17px; line-height: 1.6;
+    font-family: "Pretendard Variable", Pretendard, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
+    font-size: 20px; line-height: 1.6; word-break: keep-all;
   }
   header { background: var(--accent); color: #fff; padding: 18px 20px; }
   header .wrap { max-width: 760px; margin: 0 auto; display: flex; align-items: center; gap: 12px; }
-  header a { color: #fff; text-decoration: none; font-size: 16px; opacity: .9; }
-  header h1 { margin: 0; font-size: 21px; }
+  header a { color: #fff; text-decoration: none; font-size: 26px; padding: 0 6px; }
+  header h1 { margin: 0; font-size: 26px; }
   main { max-width: 760px; margin: 0 auto; padding: 20px 16px 60px; }
-  .intro { color: var(--muted); font-size: 16px; margin: 0 0 16px; }
+  .intro { color: var(--muted); font-size: 19px; margin: 0 0 16px; }
   section.card { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 20px; margin-bottom: 16px; }
-  section.card h2 { margin: 0 0 14px; font-size: 19px; color: var(--accent); }
+  section.card h2 { margin: 0 0 16px; font-size: 24px; color: var(--accent); }
   .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 16px; }
   .full { grid-column: 1 / -1; }
   @media (max-width: 560px) { .grid { grid-template-columns: 1fr; } }
-  label.f { display: block; font-size: 16px; font-weight: 600; margin-bottom: 4px; }
+  label.f { display: block; font-size: 20px; font-weight: 700; margin-bottom: 6px; }
   .req::after { content: " *"; color: var(--error); }
   input[type=text], input[type=tel], input[type=date], input[type=number], select {
-    width: 100%; font: inherit; padding: 10px 12px; border: 1px solid #b9c1ca; border-radius: 8px; background: #fff; color: var(--ink);
+    width: 100%; font: inherit; font-size: 21px; min-height: 56px; padding: 10px 14px; border: 1px solid #b9c1ca; border-radius: 8px; background: #fff; color: var(--ink);
   }
   input:focus, select:focus { outline: 2px solid var(--accent); outline-offset: 1px; border-color: var(--accent); }
   .inline { display: flex; gap: 8px; align-items: center; }
   .inline input { flex: 1; min-width: 0; }
   .inline span { flex: none; }
   .row-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-  .family-row, .car-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
-  .hint { color: var(--muted); font-size: 15px; margin: 4px 0 0; }
+  .car-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
+  .fam-item { border: 1px solid var(--line); border-radius: 10px; padding: 14px; margin-bottom: 12px; background: #fafbfc; }
+  .fam-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; font-weight: 700; color: var(--accent); }
+  .fam-head button { font-size: 18px; padding: 6px 14px; color: var(--error); border-color: #e3b5b0; }
+  .fam-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .fam-grid label { display: block; font-size: 18px; font-weight: 600; margin-bottom: 4px; }
+  @media (max-width: 560px) { .fam-grid { grid-template-columns: 1fr; } }
+  button.add { width: 100%; font-weight: 700; color: var(--accent); border: 2px dashed var(--accent); background: #fff; padding: 14px; }
+  .hint { color: var(--muted); font-size: 18px; margin: 4px 0 0; }
   .choices { display: flex; flex-wrap: wrap; gap: 10px; }
-  .choice { display: flex; align-items: center; gap: 8px; padding: 10px 14px; border: 1px solid #b9c1ca; border-radius: 8px; cursor: pointer; }
-  .choice input { width: 20px; height: 20px; margin: 0; flex: none; }
-  .choice small { display: block; font-size: 14px; color: var(--muted); line-height: 1.3; }
+  .choice { display: flex; align-items: center; gap: 10px; padding: 12px 16px; font-size: 21px; border: 1px solid #b9c1ca; border-radius: 8px; cursor: pointer; }
+  .choice input { width: 24px; height: 24px; margin: 0; flex: none; }
+  .choice small { display: block; font-size: 17px; color: var(--muted); line-height: 1.3; }
   .choice:has(input:checked) { border-color: var(--accent); background: #eef4fa; }
-  .err { color: var(--error); font-size: 15px; margin: 4px 0 0; display: none; }
+  .err { color: var(--error); font-size: 18px; font-weight: 600; margin: 4px 0 0; display: none; }
   .invalid .err { display: block; }
   .invalid input, .invalid .choice { border-color: var(--error); }
   #ownerBox { display: none; margin-top: 14px; padding-top: 14px; border-top: 1px dashed var(--line); }
   #ownerBox.show { display: block; }
-  .consent-text { font-size: 15px; background: #f7f9fb; border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; max-height: 260px; overflow: auto; }
+  .consent-text { font-size: 18px; background: #f7f9fb; border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; max-height: 320px; overflow: auto; }
   .consent-text p { margin: 0 0 6px; }
   .consent-q { font-weight: 600; margin: 14px 0 8px; }
   .sig-wrap { border: 2px dashed #9aa5b1; border-radius: 10px; background: #fff; position: relative; touch-action: none; }
-  .sig-wrap canvas { display: block; width: 100%; height: 200px; cursor: crosshair; }
+  .sig-wrap canvas { display: block; width: 100%; height: 240px; cursor: crosshair; }
   .sig-wrap .ph { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: #9aa5b1; pointer-events: none; }
   .sig-wrap.signed .ph { display: none; }
   .btns { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
-  button { font: inherit; padding: 10px 18px; border-radius: 8px; border: 1px solid #b9c1ca; background: #fff; color: var(--ink); cursor: pointer; }
-  button.primary { background: var(--accent); color: #fff; border-color: var(--accent); font-weight: 700; padding: 14px 22px; font-size: 18px; width: 100%; }
+  button { font: inherit; font-size: 20px; padding: 12px 20px; border-radius: 8px; border: 1px solid #b9c1ca; background: #fff; color: var(--ink); cursor: pointer; }
+  button.primary { background: var(--accent); color: #fff; border-color: var(--accent); font-weight: 700; padding: 18px 22px; font-size: 24px; width: 100%; }
   button:disabled { opacity: .6; cursor: wait; }
   #result { display: none; }
   #result.show { display: block; }
   #result img { width: 100%; border: 1px solid var(--line); border-radius: 6px; }
-  .notice { font-size: 15px; color: var(--muted); }
+  .notice { font-size: 19px; color: var(--muted); }
   .sig-for { font-weight: 600; color: var(--accent); }
 
   /* ===== PDF용 서식 (화면 밖에서 렌더링) ===== */
   #sheetHost { position: fixed; left: -10000px; top: 0; }
   .sheet {
     width: 794px; padding: 34px 40px 26px; background: #fff; color: #000;
-    font-family: "Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif; font-size: 12px; line-height: 1.45;
+    font-family: "Pretendard Variable", Pretendard, "Malgun Gothic", "Apple SD Gothic Neo", sans-serif; font-size: 12.5px; line-height: 1.45;
   }
   .sheet .cap { font-weight: 700; font-size: 13px; margin-bottom: 4px; }
   .sheet table { width: 100%; border-collapse: collapse; table-layout: fixed; }
@@ -76,10 +84,10 @@
   .sheet .lbl { text-align: center; background: #fff; }
   .sheet .side { text-align: center; line-height: 1.9; }
   .sheet .val { font-weight: 600; }
-  .sheet .box { padding: 8px 10px; color: #1a1aa6; font-weight: 700; font-size: 11.5px; line-height: 1.55; }
+  .sheet .box { padding: 8px 10px; color: #1a1aa6; font-weight: 600; font-size: 11.5px; line-height: 1.55; }
   .sheet .box p { margin: 0; }
   .sheet .box .u { text-decoration: underline; }
-  .sheet .q { padding: 10px; color: #1a1aa6; font-weight: 700; font-size: 11.5px; }
+  .sheet .q { padding: 10px; color: #1a1aa6; font-weight: 700; font-size: 12px; }
   .sheet .chk { display: inline-block; width: 12px; height: 12px; border: 1px solid #000; vertical-align: -2px; margin-right: 3px; text-align: center; line-height: 10px; font-size: 11px; color: #000; }
   .sheet .sign-area { padding: 14px 12px; color: #1a1aa6; font-weight: 700; font-size: 12px; }
   .sheet .sig-slot { display: inline-block; width: 120px; height: 34px; vertical-align: middle; position: relative; }
@@ -138,8 +146,9 @@
 
     <section class="card">
       <h2>가족사항</h2>
-      <p class="hint" style="margin:0 0 10px">세대주를 제외한 가족을 최대 6명까지 적을 수 있습니다.</p>
+      <p class="hint" style="margin:0 0 12px">세대주를 제외한 가족을 적어 주세요. 필요한 만큼 추가할 수 있습니다.</p>
       <div id="family"></div>
+      <button type="button" class="add" id="famAdd">+ 가족 추가</button>
     </section>
 
     <section class="card">
@@ -254,14 +263,31 @@
   $('birth').max = todayIso;
   $('today').textContent = `${now.getFullYear()}년 ${now.getMonth() + 1}월 ${now.getDate()}일`;
 
-  // 가족사항 6행
+  // 가족사항: 한 칸으로 시작해 계속 추가
   const fam = $('family');
-  for (let i = 0; i < 6; i++) {
-    const r = document.createElement('div');
-    r.className = 'family-row';
-    r.innerHTML = `<input type="text" class="famRel" placeholder="세대주와 관계" aria-label="가족 ${i + 1} 관계">` +
-                  `<input type="text" class="famName" placeholder="성명" aria-label="가족 ${i + 1} 성명">`;
-    fam.appendChild(r);
+  function renumberFamily() {
+    const items = [...fam.querySelectorAll('.fam-item')];
+    items.forEach((it, i) => {
+      it.querySelector('.fam-no').textContent = `가족 ${i + 1}`;
+      it.querySelector('.famDel').style.visibility = items.length > 1 ? 'visible' : 'hidden';
+    });
+  }
+  function addFamily(focus) {
+    const it = document.createElement('div');
+    it.className = 'fam-item';
+    it.innerHTML = `<div class="fam-head"><span class="fam-no"></span><button type="button" class="famDel">삭제</button></div>
+      <div class="fam-grid">
+        <div><label>세대주와 관계</label><input type="text" class="famRel" placeholder="예) 배우자, 자녀"></div>
+        <div><label>성명</label><input type="text" class="famName"></div>
+        <div><label>생년</label><input type="text" class="famBirth" inputmode="numeric" maxlength="4" placeholder="예) 1985"></div>
+        <div><label>연락처</label><input type="tel" class="famPhone" inputmode="tel" placeholder="010-0000-0000"></div>
+      </div>`;
+    it.querySelector('.famBirth').addEventListener('input', (e) => { e.target.value = e.target.value.replace(/\D/g, '').slice(0, 4); });
+    it.querySelector('.famPhone').addEventListener('input', (e) => { e.target.value = fmtPhone(e.target.value); });
+    it.querySelector('.famDel').addEventListener('click', () => { it.remove(); renumberFamily(); });
+    fam.appendChild(it);
+    renumberFamily();
+    if (focus) { it.scrollIntoView({ behavior: 'smooth', block: 'center' }); setTimeout(() => it.querySelector('.famRel').focus({ preventScroll: true }), 300); }
   }
 
   // 입주현황: 사용자일 때 소유자 정보
@@ -294,6 +320,8 @@
     if (d.length <= 10) return `${d.slice(0, 3)}-${d.slice(3, 6)}-${d.slice(6)}`;
     return `${d.slice(0, 3)}-${d.slice(3, 7)}-${d.slice(7)}`;
   }
+  addFamily(false);
+  $('famAdd').addEventListener('click', () => addFamily(true));
   ['phone1', 'phone2', 'ownerPhone'].forEach((id) => $(id).addEventListener('input', (e) => { e.target.value = fmtPhone(e.target.value); }));
   ['dong', 'ho'].forEach((id) => $(id).addEventListener('input', (e) => { e.target.value = e.target.value.replace(/\D/g, '').slice(0, 5); }));
 
@@ -385,15 +413,18 @@
 
   function buildSheet(sigUrl) {
     const g = (id) => esc($(id).value.trim());
-    const rels = [...document.querySelectorAll('.famRel')].map((e) => esc(e.value.trim()));
-    const names = [...document.querySelectorAll('.famName')].map((e) => esc(e.value.trim()));
+    const family = [...document.querySelectorAll('.fam-item')].map((it) => ({
+      rel: esc(it.querySelector('.famRel').value.trim()), name: esc(it.querySelector('.famName').value.trim()),
+      birth: esc(it.querySelector('.famBirth').value.trim()), phone: esc(it.querySelector('.famPhone').value.trim()),
+    })).filter((f) => f.rel || f.name || f.birth || f.phone);
+    while (family.length < 3) family.push({ rel: '', name: '', birth: '', phone: '' });
     const isUser = kindVal() === 'user';
     const c1 = consentVal('consent1'), c2 = consentVal('consent2');
     const agree = c1 === 'yes' && c2 === 'yes';
     const sigImg = `<img src="${sigUrl}" alt="">`;
-    const famRows = [0, 1, 2].map((i) => `<tr>
-        <td class="val" style="text-align:center">${rels[i * 2]}</td><td class="val" style="text-align:center">${names[i * 2]}</td>
-        <td class="val" style="text-align:center">${rels[i * 2 + 1]}</td><td class="val" style="text-align:center">${names[i * 2 + 1]}</td></tr>`).join('');
+    const famRows = family.map((f) => `<tr>
+        <td class="val" style="text-align:center">${f.rel}</td><td class="val" style="text-align:center">${f.name}</td>
+        <td class="val" style="text-align:center">${f.birth}</td><td class="val" style="text-align:center">${f.phone}</td></tr>`).join('');
     const car = (n) => { const no = g('car' + n), t = g('carType' + n); return `<span class="val">${no}</span>${no || t ? '&nbsp;&nbsp;' : ''}(차종 : <span class="val">${t}</span>${t ? '' : '&nbsp;'.repeat(24)})`; };
 
     return `<div class="sheet">
@@ -411,8 +442,8 @@
       </table>
       <table class="outer" style="border-top:0">
         <colgroup><col style="width:62px"><col style="width:100px"><col><col style="width:116px"><col style="width:226px"></colgroup>
-        <tr><td rowspan="4" class="side">가<br>족<br>사<br>항</td>
-            <td class="lbl" style="height:40px">세대주와<br>관 계</td><td class="lbl">성명</td><td class="lbl">세대주와의<br>관 계</td><td class="lbl">성명</td></tr>
+        <tr><td rowspan="${family.length + 1}" class="side">가<br>족<br>사<br>항</td>
+            <td class="lbl" style="height:40px">세대주와<br>관 계</td><td class="lbl">성명</td><td class="lbl">생 년</td><td class="lbl">연 락 처</td></tr>
         ${famRows}
         <tr><td rowspan="2" class="side">입<br>주<br>현<br>황</td>
             <td class="lbl">구분</td>
@@ -451,7 +482,7 @@
           <div style="text-align:center;line-height:2.8;white-space:nowrap">
             ☆ 동의합니다. (서명: <span class="sig-slot">${agree ? sigImg : ''}</span>)&nbsp;&nbsp;&nbsp;&nbsp;
             ★ 동의 안합니다. (서명: <span class="sig-slot">${agree ? '' : sigImg}</span>)</div>
-          <div style="text-align:center;margin-top:2px">${now.getFullYear()} 년&nbsp;&nbsp;&nbsp;${now.getMonth() + 1} 월&nbsp;&nbsp;&nbsp;${now.getDate()} 일</div>
+          <div style="text-align:center;margin-top:12px">${now.getFullYear()} 년&nbsp;&nbsp;&nbsp;${now.getMonth() + 1} 월&nbsp;&nbsp;&nbsp;${now.getDate()} 일</div>
           <div style="text-align:right;margin-top:10px">□ 개인정보 처리자 : 관리사무소장&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;(인)</div>
         </td></tr>
       </table>
