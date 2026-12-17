@@ -26,7 +26,7 @@
   @media (max-width: 560px) { .grid { grid-template-columns: 1fr; } }
   label.f { display: block; font-size: 20px; font-weight: 700; margin-bottom: 6px; }
   .req::after { content: " *"; color: var(--error); }
-  input[type=text], input[type=tel], input[type=date], input[type=number], select {
+  input[type=text], input[type=tel], input[type=email], input[type=date], input[type=number], select {
     width: 100%; font: inherit; font-size: 21px; min-height: 56px; padding: 10px 14px; border: 1px solid #b9c1ca; border-radius: 8px; background: #fff; color: var(--ink);
   }
   input:focus, select:focus { outline: 2px solid var(--accent); outline-offset: 1px; border-color: var(--accent); }
@@ -67,12 +67,10 @@
   button.upload { background: #1f7a3d; border-color: #1f7a3d; color: #fff; font-weight: 700; font-size: 23px; padding: 16px 22px; flex: 1 1 100%; }
   #upStatus { font-size: 20px; font-weight: 700; margin: 4px 0 12px; }
   #upStatus.ok { color: #1f7a3d; } #upStatus.fail { color: var(--error); } #upStatus.busy { color: var(--muted); }
-  .vul-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-  @media (max-width: 560px) { .vul-grid { grid-template-columns: 1fr; } }
-  .vul { display: flex; align-items: center; gap: 10px; border: 1px solid #b9c1ca; border-radius: 8px; padding: 8px 12px; }
-  .vul input[type=checkbox], .pet input[type=checkbox] { width: 24px; height: 24px; flex: none; margin: 0; }
-  .vul .lab { flex: 1; font-size: 21px; }
-  .vul input[type=text] { width: 80px; min-height: 48px; text-align: center; }
+  .pet input[type=checkbox], .fam-dis input { width: 24px; height: 24px; flex: none; margin: 0; }
+  .fam-dis { grid-column: 1 / -1; display: inline-flex; align-items: center; gap: 10px; justify-self: start; font-size: 20px; font-weight: 600;
+    border: 1px solid #b9c1ca; border-radius: 8px; padding: 10px 16px; background: #fff; cursor: pointer; }
+  .fam-dis:has(input:checked) { border-color: var(--accent); background: #eef4fa; }
   .pet { border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; margin-top: 10px; background: #fafbfc; }
   .pet-head { cursor: pointer; display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 21px; margin-bottom: 8px; }
   .pet-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 10px; }
@@ -179,21 +177,10 @@
 
     <section class="card">
       <h2>세대원</h2>
-      <p class="hint" style="margin:0 0 12px">세대주를 제외한 세대원을 적어 주세요. 필요한 만큼 추가할 수 있습니다.</p>
+      <p class="hint" style="margin:0 0 6px">세대주를 제외한 세대원을 적어 주세요. 필요한 만큼 추가할 수 있습니다.</p>
+      <p class="hint" style="margin:0 0 12px">※ 생년과 장애인 여부는 화재, 지진 등 긴급한 상황이 발생한 경우 신속한 대피 조치를 위한 정보로서, 기재를 생략할 수 있습니다.</p>
       <div id="family"></div>
       <button type="button" class="add" id="famAdd">+ 세대원 추가</button>
-    </section>
-
-    <section class="card">
-      <h2>취약대상자 <small style="font-size:18px;color:var(--muted);font-weight:600">(선택)</small></h2>
-      <p class="hint" style="margin:0 0 12px">화재, 지진 등 긴급한 상황이 발생한 경우 신속한 대피 조치를 위한 정보로서, 기재를 생략할 수 있습니다.</p>
-      <div class="vul-grid">
-        <label class="vul"><input type="checkbox" id="vOld"><span class="lab">노인</span><input type="text" id="vOldN" inputmode="numeric" aria-label="노인 수"><span>명</span></label>
-        <label class="vul"><input type="checkbox" id="vBaby"><span class="lab">영유아</span><input type="text" id="vBabyN" inputmode="numeric" aria-label="영유아 수"><span>명</span></label>
-        <label class="vul"><input type="checkbox" id="vPreg"><span class="lab">임산부</span><input type="text" id="vPregN" inputmode="numeric" aria-label="임산부 수"><span>명</span></label>
-        <label class="vul"><input type="checkbox" id="vDis"><span class="lab">장애인</span><input type="text" id="vDisN" inputmode="numeric" aria-label="장애인 수"><span>명</span></label>
-        <label class="vul"><input type="checkbox" id="vEtc"><span class="lab">기타</span><input type="text" id="vEtcN" inputmode="numeric" aria-label="기타 수"><span>명</span></label>
-      </div>
     </section>
 
     <section class="card">
@@ -351,8 +338,9 @@
       <div class="fam-grid">
         <div><label>세대주와 관계</label><input type="text" class="famRel" placeholder="예) 배우자, 자녀"></div>
         <div><label>성명</label><input type="text" class="famName"></div>
-        <div><label>생년</label><input type="text" class="famBirth" inputmode="numeric" maxlength="4" placeholder="예) 1985"></div>
+        <div><label>생년 <small style="font-weight:400;color:var(--muted)">(선택)</small></label><input type="text" class="famBirth" inputmode="numeric" maxlength="4" placeholder="예) 1985"></div>
         <div><label>연락처</label><input type="tel" class="famPhone" inputmode="tel" placeholder="010-0000-0000"></div>
+        <label class="fam-dis"><input type="checkbox" class="famDis"> 장애인 <small style="font-weight:400;color:var(--muted)">(선택)</small></label>
       </div>`;
     it.querySelector('.famBirth').addEventListener('input', (e) => { e.target.value = e.target.value.replace(/\D/g, '').slice(0, 4); });
     it.querySelector('.famPhone').addEventListener('input', (e) => { e.target.value = fmtPhone(e.target.value); });
@@ -379,8 +367,7 @@
     $('petBox').classList.toggle('show', petVal() === 'yes');
   }));
   // 수를 적으면 체크, 숫자만
-  [['vOld', 'vOldN'], ['vBaby', 'vBabyN'], ['vPreg', 'vPregN'], ['vDis', 'vDisN'], ['vEtc', 'vEtcN'],
-   ['petDog', 'petDogN'], ['petCat', 'petCatN'], ['petEtc', 'petEtcN']].forEach(([c, n]) =>
+  [['petDog', 'petDogN'], ['petCat', 'petCatN'], ['petEtc', 'petEtcN']].forEach(([c, n]) =>
     $(n).addEventListener('input', (e) => { e.target.value = e.target.value.replace(/\D/g, '').slice(0, 2); if (e.target.value) $(c).checked = true; }));
   [['petDog', 'petDogKind'], ['petCat', 'petCatKind'], ['petEtc', 'petEtcKind']].forEach(([c, k]) =>
     $(k).addEventListener('input', (e) => { if (e.target.value.trim()) $(c).checked = true; }));
@@ -498,16 +485,18 @@
     const family = [...document.querySelectorAll('.fam-item')].map((it) => ({
       rel: esc(it.querySelector('.famRel').value.trim()), name: esc(it.querySelector('.famName').value.trim()),
       birth: esc(it.querySelector('.famBirth').value.trim()), phone: esc(it.querySelector('.famPhone').value.trim()),
-    })).filter((f) => f.rel || f.name || f.birth || f.phone);
-    while (family.length < 2) family.push({ rel: '', name: '', birth: '', phone: '' });
+      dis: it.querySelector('.famDis').checked,
+    })).filter((f) => f.rel || f.name || f.birth || f.phone || f.dis);
+    const disCount = family.filter((f) => f.dis).length;
+    while (family.length < 2) family.push({ rel: '', name: '', birth: '', phone: '', dis: false });
     const isUser = kindVal() === 'user';
     const c1 = consentVal('consent1'), c2 = consentVal('consent2');
     const sigImg = `<img src="${sigUrl}" alt="">`;
     const famRows = family.map((f) => `<tr>
-        <td class="val" style="text-align:center">${f.rel}</td><td class="val" style="text-align:center">${f.name}</td>
+        <td class="val" style="text-align:center">${f.rel}</td><td class="val" style="text-align:center">${f.name}${f.dis ? ' <span style="font-weight:400">(장애인)</span>' : ''}</td>
         <td class="val" style="text-align:center">${f.birth}</td><td class="val" style="text-align:center">${f.phone}</td></tr>`).join('');
     const car = (n) => { const no = g('car' + n), t = g('carType' + n); return `<span class="val">${no}</span>${no || t ? '&nbsp;&nbsp;' : ''}(차종 : <span class="val">${t}</span>${t ? '' : '&nbsp;'.repeat(24)})`; };
-    const vul = (c, n, label) => `${box($(c).checked)}${label} (<span class="val">&nbsp;${$(c).checked ? g(n) : ''}&nbsp;</span>)명`;
+    const vul = (n, label) => `${box(n > 0)}${label} (<span class="val">&nbsp;${n > 0 ? n : ''}&nbsp;</span>)명`;
     const pets = petVal() === 'yes';
     const pet = (c, k, n, label, kl) => `${box(pets && $(c).checked)}${label} : ${kl}(<span class="val">&nbsp;${pets && $(c).checked ? g(k) : ''}&nbsp;</span>),&nbsp; 마리수(<span class="val">&nbsp;${pets && $(c).checked ? g(n) : ''}&nbsp;</span>)`;
     const dateLine = `${now.getFullYear()} 년&nbsp;&nbsp;&nbsp;&nbsp;${now.getMonth() + 1} 월&nbsp;&nbsp;&nbsp;&nbsp;${now.getDate()} 일`;
@@ -534,8 +523,8 @@
         ${famRows}
         <tr><td class="side">취<br>약<br>대<br>상<br>자</td>
             <td colspan="4" class="ln">
-              ${vul('vOld', 'vOldN', '노인')}&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;${vul('vBaby', 'vBabyN', '영유아')}&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;${vul('vPreg', 'vPregN', '임산부')}<br>
-              ${vul('vDis', 'vDisN', '장애인')}&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;${vul('vEtc', 'vEtcN', '기타')}<br>
+              ${vul(0, '노인')}&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;${vul(0, '영유아')}&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;${vul(0, '임산부')}<br>
+              ${vul(disCount, '장애인')}&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;${vul(0, '기타')}<br>
               <span style="font-size:11.5px">※ 화재, 지진 등 긴급한 상황이 발생한 경우 신속한 대피 조치를 위한 정보로서, 기재를 생략할 수 있음</span></td></tr>
         <tr><td rowspan="2" class="side">가<br>축</td>
             <td class="lbl">사육 여부</td><td colspan="3">${box(petVal() === 'yes')}예&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;${box(petVal() === 'no')}아니오</td></tr>
@@ -681,9 +670,8 @@
       const it = fam.querySelectorAll('.fam-item')[i];
       it.querySelector('.famRel').value = f[0]; it.querySelector('.famName').value = f[1];
       it.querySelector('.famBirth').value = f[2]; it.querySelector('.famPhone').value = f[3];
+      it.querySelector('.famDis').checked = i === 1;
     });
-    ['vOld', 'vBaby', 'vPreg', 'vDis', 'vEtc'].forEach((c) => { $(c).checked = false; $(c + 'N').value = ''; });
-    $('vBaby').checked = true; set('vBabyN', '1');
     document.querySelector('input[name=petYn][value=yes]').checked = true;
     $('petBox').classList.add('show');
     ['petDog', 'petCat', 'petEtc'].forEach((c) => { $(c).checked = false; $(c + 'Kind').value = ''; $(c + 'N').value = ''; });
