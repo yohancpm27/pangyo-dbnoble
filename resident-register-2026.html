@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>입주자명부 작성(2026 경기도 준칙) | 판교대방노블랜드 관리사무소</title>
+<link rel="stylesheet" href="fonts/pretendard/pretendardvariable-dynamic-subset.css">
+<style>
+  :root { --ink:#1d2530; --muted:#5b6673; --line:#d9dee4; --accent:#1f4e79; --error:#b42318; --bg:#f4f6f8; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; color: var(--ink); background: var(--bg);
+    font-family: "Pretendard Variable", Pretendard, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
+    font-size: 20px; line-height: 1.6; word-break: keep-all;
+  }
+  header { background: var(--accent); color: #fff; padding: 18px 20px; }
+  header .wrap { max-width: 760px; margin: 0 auto; display: flex; align-items: center; gap: 12px; }
+  header a { color: #fff; text-decoration: none; font-size: 26px; padding: 0 6px; }
+  header h1 { margin: 0; font-size: 26px; }
+  main { max-width: 760px; margin: 0 auto; padding: 20px 16px 60px; }
+  .intro { color: var(--muted); font-size: 19px; margin: 0 0 16px; }
+  section.card { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 20px; margin-bottom: 16px; }
+  section.card h2 { margin: 0 0 16px; font-size: 24px; color: var(--accent); }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 16px; }
+  .full { grid-column: 1 / -1; }
+  @media (max-width: 560px) { .grid { grid-template-columns: 1fr; } }
+  label.f { display: block; font-size: 20px; font-weight: 700; margin-bottom: 6px; }
+  .req::after { content: " *"; color: var(--error); }
+  input[type=text], input[type=tel], input[type=date], input[type=number], select {
+    width: 100%; font: inherit; font-size: 21px; min-height: 56px; padding: 10px 14px; border: 1px solid #b9c1ca; border-radius: 8px; background: #fff; color: var(--ink);
+  }
+  input:focus, select:focus { outline: 2px solid var(--accent); outline-offset: 1px; border-color: var(--accent); }
+  .inline { display: flex; gap: 8px; align-items: center; }
+  .inline input { flex: 1; min-width: 0; }
+  .inline span { flex: none; }
+  .row-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .car-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
+  .fam-item { border: 1px solid var(--line); border-radius: 10px; padding: 14px; margin-bottom: 12px; background: #fafbfc; }
+  .fam-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; font-weight: 700; color: var(--accent); }
+  .fam-head button { font-size: 18px; padding: 6px 14px; color: var(--error); border-color: #e3b5b0; }
+  .fam-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .fam-grid label { display: block; font-size: 18px; font-weight: 600; margin-bottom: 4px; }
+  @media (max-width: 560px) { .fam-grid { grid-template-columns: 1fr; } }
+  button.add { width: 100%; font-weight: 700; color: var(--accent); border: 2px dashed var(--accent); background: #fff; padding: 14px; }
+  .hint { color: var(--muted); font-size: 18px; margin: 4px 0 0; }
+  .choices { display: flex; flex-wrap: wrap; gap: 10px; }
+  .choice { display: flex; align-items: center; gap: 10px; padding: 12px 16px; font-size: 21px; border: 1px solid #b9c1ca; border-radius: 8px; cursor: pointer; }
+  .choice input { width: 24px; height: 24px; margin: 0; flex: none; }
+  .choice small { display: block; font-size: 17px; color: var(--muted); line-height: 1.3; }
+  .choice:has(input:checked) { border-color: var(--accent); background: #eef4fa; }
+  .err { color: var(--error); font-size: 18px; font-weight: 600; margin: 4px 0 0; display: none; }
+  .invalid .err { display: block; }
+  .invalid input, .invalid .choice { border-color: var(--error); }
+  #ownerBox { display: none; margin-top: 14px; padding-top: 14px; border-top: 1px dashed var(--line); }
+  #ownerBox.show { display: block; }
+  .consent-text { font-size: 18px; background: #f7f9fb; border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; max-height: 320px; overflow: auto; }
+  .consent-text p { margin: 0 0 6px; }
+  .consent-q { font-weight: 600; margin: 14px 0 8px; }
+  .sig-wrap { border: 2px dashed #9aa5b1; border-radius: 10px; background: #fff; position: relative; touch-action: none; }
+  .sig-wrap canvas { display: block; width: 100%; height: 240px; cursor: crosshair; }
+  .sig-wrap .ph { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: #9aa5b1; pointer-events: none; }
+  .sig-wrap.signed .ph { display: none; }
+  .btns { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
+  button { font: inherit; font-size: 20px; padding: 12px 20px; border-radius: 8px; border: 1px solid #b9c1ca; background: #fff; color: var(--ink); cursor: pointer; }
+  button.primary { background: var(--accent); color: #fff; border-color: var(--accent); font-weight: 700; padding: 18px 22px; font-size: 24px; width: 100%; }
+  button:disabled { opacity: .6; cursor: wait; }
+  button.test { width: 100%; margin: 0 0 16px; border: 2px dashed #8a6d00; color: #6b5400; background: #fffbea; font-weight: 700; }
+  button.upload { background: #1f7a3d; border-color: #1f7a3d; color: #fff; font-weight: 700; font-size: 23px; padding: 16px 22px; flex: 1 1 100%; }
+  #upStatus { font-size: 20px; font-weight: 700; margin: 4px 0 12px; }
+  #upStatus.ok { color: #1f7a3d; } #upStatus.fail { color: var(--error); } #upStatus.busy { color: var(--muted); }
+  .vul-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  @media (max-width: 560px) { .vul-grid { grid-template-columns: 1fr; } }
+  .vul { display: flex; align-items: center; gap: 10px; border: 1px solid #b9c1ca; border-radius: 8px; padding: 8px 12px; }
+  .vul input[type=checkbox], .pet input[type=checkbox] { width: 24px; height: 24px; flex: none; margin: 0; }
+  .vul .lab { flex: 1; font-size: 21px; }
+  .vul input[type=text] { width: 80px; min-height: 48px; text-align: center; }
+  .pet { border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; margin-top: 10px; background: #fafbfc; }
+  .pet-head { cursor: pointer; display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 21px; margin-bottom: 8px; }
+  .pet-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 10px; }
+  .pet-grid label { display: block; font-size: 18px; font-weight: 600; margin-bottom: 4px; }
+  #petBox { display: none; margin-top: 6px; }
+  #petBox.show { display: block; }
+  .rcpt { width: 100%; border-collapse: collapse; font-size: 16px; margin: 6px 0; background: #fff; }
+  .rcpt th, .rcpt td { border: 1px solid #c9d0d8; padding: 4px 6px; text-align: left; vertical-align: top; }
+  .rcpt th { background: #eef2f6; }
+  #preview img { width: 100%; border: 1px solid var(--line); border-radius: 6px; margin-bottom: 12px; }
+  #result { display: none; }
+  #result.show { display: block; }
+  .notice { font-size: 19px; color: var(--muted); }
+  .sig-for { font-weight: 600; color: var(--accent); }
+
+  /* ===== PDF용 서식 (화면 밖에서 렌더링) ===== */
+  #sheetHost { position: fixed; left: -10000px; top: 0; }
+  .sheet {
+    width: 794px; padding: 34px 40px 26px; background: #fff; color: #000;
+    font-family: "Pretendard Variable", Pretendard, "Malgun Gothic", "Apple SD Gothic Neo", sans-serif; font-size: 12.5px; line-height: 1.45;
+  }
+  .sheet .cap { font-weight: 700; font-size: 13px; margin-bottom: 4px; }
+  .sheet table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+  .sheet td { border: 1px solid #000; padding: 3px 6px; height: 22px; vertical-align: middle; word-break: break-all; }
+  .sheet .outer { border: 2px solid #000; }
+  .sheet .title { text-align: center; font-weight: 700; font-size: 15px; letter-spacing: 8px; height: 30px; }
+  .sheet .lbl { text-align: center; background: #fff; }
+  .sheet .side { text-align: center; line-height: 1.9; }
+  .sheet .val { font-weight: 600; }
+  .sheet .box { padding: 8px 10px; color: #1a1aa6; font-weight: 600; font-size: 11.5px; line-height: 1.55; }
+  .sheet .box p { margin: 0; }
+  .sheet .box .u { text-decoration: underline; }
+  .sheet .q { padding: 10px; color: #1a1aa6; font-weight: 700; font-size: 12px; }
+  .sheet .chk { display: inline-block; width: 12px; height: 12px; border: 1px solid #000; vertical-align: -2px; margin-right: 3px; text-align: center; line-height: 10px; font-size: 11px; color: #000; }
+  .sheet .sign-area { padding: 14px 12px; color: #1a1aa6; font-weight: 700; font-size: 12px; }
+  .sheet .sig-slot { display: inline-block; width: 120px; height: 34px; vertical-align: middle; position: relative; }
+  .sheet .sig-slot img { position: absolute; left: 0; top: -6px; height: 46px; max-width: 130px; }
+  .sheet .foot { text-align: right; font-size: 11px; margin-top: 4px; }
+  .sheet .big-title { text-align: center; font-size: 24px; font-weight: 800; letter-spacing: 10px; margin: 4px 0 10px; }
+  .sheet .ln { line-height: 1.9; padding: 5px 8px; }
+  .sheet .to { font-size: 17px; font-weight: 800; margin: 10px 0 6px; }
+  .sheet .sec { border: 1px dotted #555; margin: 8px 0; padding: 0 10px 8px; }
+  .sheet .sec-h { background: #e9e9e9; text-align: center; font-size: 17px; font-weight: 800; padding: 4px; margin: 0 -10px 6px; border-bottom: 1px dotted #555; letter-spacing: 1px; }
+  .sheet .sec p { margin: 2px 0; }
+  .sheet .ind { padding-left: 14px; }
+  .sheet .agree { text-align: center; font-weight: 800; font-size: 14px; margin-top: 6px; }
+  .sheet table.rt td { border: 1px solid #000; height: auto; padding: 1px 4px; font-size: 11.5px; }
+  .sheet .consent-sheet { border: 1px solid #000; padding: 8px 14px 14px; }
+</style>
+</head>
+<body>
+<header><div class="wrap"><a href="./" aria-label="처음으로">&#8592;</a><h1>입주자명부 작성 (2026)</h1></div></header>
+<main>
+  <p class="intro">2026 경기도 관리규약 준칙의 [별지 제1호 서식] 입주자 명부와 [별지 제1호의2 서식] 개인정보 수집·이용 및 제공 동의서를 함께 작성합니다. <span class="req"></span> 표시는 필수 항목입니다. 입력한 내용은 마지막에 <b>관리사무소 제출</b> 버튼을 누를 때에만 관리사무소로 전송됩니다.</p>
+
+  <form id="form" novalidate>
+    <button type="button" class="test" id="testFill">테스트 작성 (예시 내용 자동 입력)</button>
+    <section class="card">
+      <h2>세대주</h2>
+      <div class="grid">
+        <div class="fld" data-req="dongho">
+          <label class="f req" for="dong">동 - 호</label>
+          <div class="row-pair">
+            <div class="inline"><input type="text" inputmode="numeric" id="dong" autocomplete="off"><span>동</span></div>
+            <div class="inline"><input type="text" inputmode="numeric" id="ho" autocomplete="off"><span>호</span></div>
+          </div>
+          <p class="err">동과 호를 입력해 주세요.</p>
+        </div>
+        <div class="fld" data-req="moveIn">
+          <label class="f req" for="moveIn">입주일</label>
+          <input type="date" id="moveIn">
+          <p class="err">입주일을 입력해 주세요.</p>
+        </div>
+        <div class="fld" data-req="name">
+          <label class="f req" for="name">성명</label>
+          <input type="text" id="name" autocomplete="name">
+          <p class="err">성명을 입력해 주세요.</p>
+        </div>
+        <div class="fld" data-req="birth">
+          <label class="f req" for="birth">생년월일</label>
+          <input type="date" id="birth" max="">
+          <p class="err">생년월일을 입력해 주세요.</p>
+        </div>
+        <div class="fld" data-req="phone1">
+          <label class="f req" for="phone1">연락처 1</label>
+          <input type="tel" id="phone1" inputmode="tel" placeholder="010-0000-0000" autocomplete="tel">
+          <p class="err">연락처 1을 올바르게 입력해 주세요.</p>
+        </div>
+        <div class="fld">
+          <label class="f" for="phone2">연락처 2</label>
+          <input type="tel" id="phone2" inputmode="tel" placeholder="선택 입력">
+        </div>
+        <div class="fld full" data-req="email">
+          <label class="f" for="email">전자우편</label>
+          <input type="email" id="email" inputmode="email" autocomplete="email" placeholder="선택 입력  예) name@example.com">
+          <p class="err">전자우편 주소를 올바르게 입력해 주세요.</p>
+        </div>
+        <div class="full">
+          <label class="f">차량번호 (최대 2대)</label>
+          <div class="car-row"><input type="text" id="car1" placeholder="차량번호 예) 12가3456"><input type="text" id="carType1" placeholder="차종"></div>
+          <div class="car-row"><input type="text" id="car2" placeholder="차량번호"><input type="text" id="carType2" placeholder="차종"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>세대원</h2>
+      <p class="hint" style="margin:0 0 12px">세대주를 제외한 세대원을 적어 주세요. 필요한 만큼 추가할 수 있습니다.</p>
+      <div id="family"></div>
+      <button type="button" class="add" id="famAdd">+ 세대원 추가</button>
+    </section>
+
+    <section class="card">
+      <h2>취약대상자 <small style="font-size:18px;color:var(--muted);font-weight:600">(선택)</small></h2>
+      <p class="hint" style="margin:0 0 12px">화재, 지진 등 긴급한 상황이 발생한 경우 신속한 대피 조치를 위한 정보로서, 기재를 생략할 수 있습니다.</p>
+      <div class="vul-grid">
+        <label class="vul"><input type="checkbox" id="vOld"><span class="lab">노인</span><input type="text" id="vOldN" inputmode="numeric" aria-label="노인 수"><span>명</span></label>
+        <label class="vul"><input type="checkbox" id="vBaby"><span class="lab">영유아</span><input type="text" id="vBabyN" inputmode="numeric" aria-label="영유아 수"><span>명</span></label>
+        <label class="vul"><input type="checkbox" id="vPreg"><span class="lab">임산부</span><input type="text" id="vPregN" inputmode="numeric" aria-label="임산부 수"><span>명</span></label>
+        <label class="vul"><input type="checkbox" id="vDis"><span class="lab">장애인</span><input type="text" id="vDisN" inputmode="numeric" aria-label="장애인 수"><span>명</span></label>
+        <label class="vul"><input type="checkbox" id="vEtc"><span class="lab">기타</span><input type="text" id="vEtcN" inputmode="numeric" aria-label="기타 수"><span>명</span></label>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>가축</h2>
+      <label class="f">사육 여부</label>
+      <div class="choices">
+        <label class="choice"><input type="radio" name="petYn" value="yes"> 예</label>
+        <label class="choice"><input type="radio" name="petYn" value="no"> 아니오</label>
+      </div>
+      <div id="petBox">
+        <div class="pet">
+          <label class="pet-head"><input type="checkbox" id="petDog" aria-label="개"> 개</label>
+          <div class="pet-grid"><div><label for="petDogKind">품종</label><input type="text" id="petDogKind"></div><div><label for="petDogN">마리수</label><input type="text" id="petDogN" inputmode="numeric"></div></div>
+        </div>
+        <div class="pet">
+          <label class="pet-head"><input type="checkbox" id="petCat" aria-label="고양이"> 고양이</label>
+          <div class="pet-grid"><div><label for="petCatKind">품종</label><input type="text" id="petCatKind"></div><div><label for="petCatN">마리수</label><input type="text" id="petCatN" inputmode="numeric"></div></div>
+        </div>
+        <div class="pet">
+          <label class="pet-head"><input type="checkbox" id="petEtc" aria-label="기타"> 기타</label>
+          <div class="pet-grid"><div><label for="petEtcKind">종류</label><input type="text" id="petEtcKind"></div><div><label for="petEtcN">마리수</label><input type="text" id="petEtcN" inputmode="numeric"></div></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>입주현황</h2>
+      <div class="fld" data-req="kind">
+        <label class="f req">구분</label>
+        <div class="choices">
+          <label class="choice"><input type="radio" name="kind" value="owner"> <span>소유자<small>소유자의 배우자나 직계존비속 포함</small></span></label>
+          <label class="choice"><input type="radio" name="kind" value="user"> <span>사용자<small>전세, 월세, 사택 등</small></span></label>
+        </div>
+        <p class="err">구분을 선택해 주세요.</p>
+      </div>
+      <div id="ownerBox">
+        <p class="hint" style="margin:0 0 10px">사용자 기재 — 주소와 전화는 소유자가 입주자명부에 정보 제공을 동의한 경우에만 적습니다.</p>
+        <div class="grid">
+          <div class="fld" data-req="ownerName">
+            <label class="f req" for="ownerName">소유자 성명</label>
+            <input type="text" id="ownerName">
+            <p class="err">사용자인 경우 소유자 성명은 필수입니다.</p>
+          </div>
+          <div class="fld">
+            <label class="f" for="ownerPhone">소유자 전화</label>
+            <input type="tel" id="ownerPhone" inputmode="tel">
+          </div>
+          <div class="full">
+            <label class="f" for="ownerAddr">소유자 주소</label>
+            <input type="text" id="ownerAddr" placeholder="예) 경기도 성남시 분당구 ○○로 00">
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>개인정보 수집·이용 및 제공 동의서</h2>
+      <p class="hint" style="margin:0 0 12px">「개인정보보호법」에 따라 아래와 같이 동의를 얻고자 합니다. 아래 사항을 충분히 읽어 보신 후, 동의 여부를 선택하고 서명해 주세요.</p>
+      <div class="consent-text">
+        <p><b>개인정보 수집 및 이용에 대한 동의</b></p>
+        <p>• 개인정보 수집·이용 목적: 공동주택관리법령 및 관리규약, 공동주택 관리에 관계된 법령에 따른 관리주체의 업무수행 및 비상시 연락</p>
+        <p>&nbsp;- 관리비등의 체납자에 대한 조치, 공동주택관리법령 및 규약 위반자에 대한 조치, 공동주택 관련 시스템에서의 입주자등 관리, 온라인투표 관련 공지 및 투표 실시 등</p>
+        <p>&nbsp;- 영상정보의 경우 공동주택관리법 시행규칙 제8조제3항 각 호에 정한 경우에만 제공</p>
+        <p>• 수집하는 개인정보 항목: 성명, 생년월일, 주소, 연락처, 영상정보, 텔레비전수상기 보유 여부</p>
+        <p>• 개인정보 보유·이용 기간: 입주일로부터 관리비등의 정산을 완료하고 전출한 날까지 보관 후 지체 없이 파기</p>
+        <p>※ 유의사항: 귀하는 상기 동의서에 동의하지 않을 수 있으나, 동의하지 않는 경우 비상시(차량파손, 급배수 누출 또는 화재 등) 적시에 필요한 조치에 제한이 있을 수 있음을 알려드립니다.</p>
+      </div>
+      <div class="fld" data-req="consent1">
+        <p class="consent-q">개인정보 수집 및 이용에 동의하십니까?</p>
+        <div class="choices">
+          <label class="choice"><input type="radio" name="consent1" value="yes"> 동의함</label>
+          <label class="choice"><input type="radio" name="consent1" value="no"> 동의하지 않음</label>
+        </div>
+        <p class="err">동의 여부를 선택해 주세요.</p>
+      </div>
+
+      <div class="consent-text" style="margin-top:16px">
+        <p><b>개인정보의 제3자 제공에 대한 동의</b></p>
+        <p>• 개인정보의 제3자 제공 목적: 공동주택관리법령 및 관리규약, 공동주택 관리에 관계된 법령에 따른 업무수행 및 비상시 연락</p>
+        <p>• 개인정보를 제공받는 자, 이용 목적, 항목</p>
+        <table class="rcpt"><thead><tr><th>제공받는 자</th><th>이용 목적</th><th>항목</th></tr></thead><tbody><tr><td>한국전력공사</td><td>전기 공급 관련 민원 및 사용료 관련</td><td>성명, 동·호수, 연락처</td></tr><tr><td>가스공급사</td><td>가스 공급 관련 민원 및 사용료 관련</td><td>성명, 동·호수, 연락처</td></tr><tr><td>수도공급사</td><td>수도 공급 관련 민원 및 사용료 관련</td><td>성명, 동·호수, 연락처</td></tr><tr><td>난방공급사</td><td>난방 공급 관련 민원 및 사용료 관련</td><td>성명, 동·호수, 연락처</td></tr><tr><td>온라인투표 수탁업체</td><td>전자투표 시스템 이용 관련</td><td>성명, 동·호수, 연락처</td></tr><tr><td>지방자치단체</td><td>법령상 보고·제출</td><td>법령상 제출 항목</td></tr><tr><td>경찰서</td><td>사건·분쟁·범죄·안전사고 대응</td><td>성명, 동·호수, 연락처</td></tr><tr><td>법원</td><td>관리비 체납 소송, 지급명령, 집행 등 재판절차 대응</td><td>성명, 동·호수, 연락처</td></tr><tr><td>선거관리위원회</td><td>각종 의사결정을 위한 투표 및 입주등 확인</td><td>성명, 동·호수, 연락처</td></tr><tr><td>보험사·손해사정사</td><td>보험사고 접수 및 보험금 청구</td><td>성명, 동·호수, 연락처</td></tr><tr><td>국세청</td><td>법령상 근거가 있는 세무 관련 절차가 있는 경우</td><td>성명, 동·호수, 연락처</td></tr><tr><td>한국방송공사</td><td>TV 수신료 관련 등록·징수·체납조치</td><td>성명, 동·호수, 연락처, 텔레비전수상기 보유 여부</td></tr><tr><td>층간소음관리위원회</td><td>층간소음관련 조사·조정 관련</td><td>성명, 동·호수, 연락처</td></tr></tbody></table>
+        <p>※ 유의사항: 귀하는 상기 동의서에 동의하지 않을 수 있으나, 동의하지 않는 경우 비상시(차량파손, 급배수 누출 또는 화재 등) 적시에 필요한 조치를 받지 못하는 등 피해를 받을 수 있음을 알려드립니다.</p>
+      </div>
+      <div class="fld" data-req="consent2">
+        <p class="consent-q">개인정보의 제3자 제공에 동의하십니까?</p>
+        <div class="choices">
+          <label class="choice"><input type="radio" name="consent2" value="yes"> 동의함</label>
+          <label class="choice"><input type="radio" name="consent2" value="no"> 동의하지 않음</label>
+        </div>
+        <p class="err">동의 여부를 선택해 주세요.</p>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>서명</h2>
+      <p class="notice" id="sigGuide">본인은 "개인정보 수집 및 이용", "개인정보의 제3자 제공" 내용을 읽고 명확히 이해하였습니다. 아래 칸에 세대주(동의자) 본인이 서명해 주세요. 같은 서명이 입주자 명부와 동의서에 함께 들어갑니다.</p>
+      <div class="fld" data-req="sig">
+        <div class="sig-wrap" id="sigWrap">
+          <canvas id="sig" aria-label="서명 입력란"></canvas>
+          <div class="ph">여기에 손가락이나 마우스로 서명하세요</div>
+        </div>
+        <p class="err">서명해 주세요.</p>
+        <div class="btns"><button type="button" id="sigClear">서명 지우기</button></div>
+      </div>
+      <p class="notice">작성일: <span id="today"></span></p>
+    </section>
+
+    <button type="submit" class="primary" id="makePdf">PDF 만들기</button>
+  </form>
+
+  <section class="card" id="result" style="margin-top:16px">
+    <h2>PDF가 만들어졌습니다</h2>
+    <p class="notice">아래 미리보기에서 내용을 확인한 뒤 <b>관리사무소 제출</b>을 눌러 주세요.</p>
+    <div class="btns" style="margin-bottom:8px">
+      <button type="button" class="upload" id="upload">관리사무소 제출 (업로드)</button>
+      <button type="button" id="edit">내용 고치기</button>
+    </div>
+    <p id="upStatus" role="status" aria-live="polite"></p>
+    <div id="preview" aria-label="작성된 서류 미리보기"></div>
+  </section>
+</main>
+
+<div id="sheetHost" aria-hidden="true"></div>
+
+<script src="vendor/html2canvas.min.js"></script>
+<script src="vendor/jspdf.umd.min.js"></script>
+<script>
+(function () {
+  // 관리사무소 업로드 주소: Google Apps Script 웹 앱을 배포한 뒤 받은 주소(…/exec)를 넣는다.
+  // PDF 열기 비밀번호
+  const PDF_PASSWORD = '0986';
+  const UPLOAD_URL = 'https://script.google.com/macros/s/AKfycbzT9bz1t49f-fuo8wOV-JkMhrBHog_rd1sEYwF8xqz9Vw_5TxpmeCshncLBYHCuu5V-/exec';
+
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const now = new Date();
+  const pad = (n) => String(n).padStart(2, '0');
+  const todayIso = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+  $('birth').max = todayIso;
+  $('today').textContent = `${now.getFullYear()}년 ${now.getMonth() + 1}월 ${now.getDate()}일`;
+
+  // 가족사항: 한 칸으로 시작해 계속 추가
+  const fam = $('family');
+  function renumberFamily() {
+    const items = [...fam.querySelectorAll('.fam-item')];
+    items.forEach((it, i) => {
+      it.querySelector('.fam-no').textContent = `세대원 ${i + 1}`;
+      it.querySelector('.famDel').style.visibility = items.length > 1 ? 'visible' : 'hidden';
+    });
+  }
+  function addFamily(focus) {
+    const it = document.createElement('div');
+    it.className = 'fam-item';
+    it.innerHTML = `<div class="fam-head"><span class="fam-no"></span><button type="button" class="famDel">삭제</button></div>
+      <div class="fam-grid">
+        <div><label>세대주와 관계</label><input type="text" class="famRel" placeholder="예) 배우자, 자녀"></div>
+        <div><label>성명</label><input type="text" class="famName"></div>
+        <div><label>생년</label><input type="text" class="famBirth" inputmode="numeric" maxlength="4" placeholder="예) 1985"></div>
+        <div><label>연락처</label><input type="tel" class="famPhone" inputmode="tel" placeholder="010-0000-0000"></div>
+      </div>`;
+    it.querySelector('.famBirth').addEventListener('input', (e) => { e.target.value = e.target.value.replace(/\D/g, '').slice(0, 4); });
+    it.querySelector('.famPhone').addEventListener('input', (e) => { e.target.value = fmtPhone(e.target.value); });
+    it.querySelector('.famDel').addEventListener('click', () => { it.remove(); renumberFamily(); });
+    fam.appendChild(it);
+    renumberFamily();
+    if (focus) { it.scrollIntoView({ behavior: 'smooth', block: 'center' }); setTimeout(() => it.querySelector('.famRel').focus({ preventScroll: true }), 300); }
+  }
+
+  // 입주현황: 사용자일 때 소유자 정보
+  const kindVal = () => (document.querySelector('input[name=kind]:checked') || {}).value;
+  document.querySelectorAll('input[name=kind]').forEach((el) => el.addEventListener('change', () => {
+    $('ownerBox').classList.toggle('show', kindVal() === 'user');
+    clearErr('kind');
+  }));
+
+  // 동의 여부 → 서명 문구
+  const consentVal = (n) => (document.querySelector(`input[name=${n}]:checked`) || {}).value;
+  function updateSigFor() {}
+
+  // 가축: 사육 '예'일 때 사육정보
+  const petVal = () => (document.querySelector('input[name=petYn]:checked') || {}).value;
+  document.querySelectorAll('input[name=petYn]').forEach((el) => el.addEventListener('change', () => {
+    $('petBox').classList.toggle('show', petVal() === 'yes');
+  }));
+  // 수를 적으면 체크, 숫자만
+  [['vOld', 'vOldN'], ['vBaby', 'vBabyN'], ['vPreg', 'vPregN'], ['vDis', 'vDisN'], ['vEtc', 'vEtcN'],
+   ['petDog', 'petDogN'], ['petCat', 'petCatN'], ['petEtc', 'petEtcN']].forEach(([c, n]) =>
+    $(n).addEventListener('input', (e) => { e.target.value = e.target.value.replace(/\D/g, '').slice(0, 2); if (e.target.value) $(c).checked = true; }));
+  [['petDog', 'petDogKind'], ['petCat', 'petCatKind'], ['petEtc', 'petEtcKind']].forEach(([c, k]) =>
+    $(k).addEventListener('input', (e) => { if (e.target.value.trim()) $(c).checked = true; }));
+  ['consent1', 'consent2'].forEach((n) => document.querySelectorAll(`input[name=${n}]`).forEach((el) =>
+    el.addEventListener('change', () => { updateSigFor(); clearErr(n); })));
+
+  // 전화번호 자동 하이픈
+  function fmtPhone(v) {
+    const d = v.replace(/\D/g, '').slice(0, 11);
+    if (d.startsWith('02')) {
+      if (d.length <= 2) return d;
+      if (d.length <= 5) return `${d.slice(0, 2)}-${d.slice(2)}`;
+      if (d.length <= 9) return `${d.slice(0, 2)}-${d.slice(2, 5)}-${d.slice(5)}`;
+      return `${d.slice(0, 2)}-${d.slice(2, 6)}-${d.slice(6, 10)}`;
+    }
+    if (d.length <= 3) return d;
+    if (d.length <= 6) return `${d.slice(0, 3)}-${d.slice(3)}`;
+    if (d.length <= 10) return `${d.slice(0, 3)}-${d.slice(3, 6)}-${d.slice(6)}`;
+    return `${d.slice(0, 3)}-${d.slice(3, 7)}-${d.slice(7)}`;
+  }
+  addFamily(false);
+  $('famAdd').addEventListener('click', () => addFamily(true));
+  ['phone1', 'phone2', 'ownerPhone'].forEach((id) => $(id).addEventListener('input', (e) => { e.target.value = fmtPhone(e.target.value); }));
+  ['dong', 'ho'].forEach((id) => $(id).addEventListener('input', (e) => { e.target.value = e.target.value.replace(/\D/g, '').slice(0, 5); }));
+
+  // 오류 표시 해제
+  function fld(key) { return document.querySelector(`[data-req="${key}"]`); }
+  function clearErr(key) { const f = fld(key); if (f) f.classList.remove('invalid'); }
+  document.querySelectorAll('[data-req] input').forEach((el) =>
+    el.addEventListener('input', () => clearErr(el.closest('[data-req]').dataset.req)));
+
+  // ===== 서명 패드 =====
+  const canvas = $('sig');
+  const ctx = canvas.getContext('2d', { willReadFrequently: true });
+  let drawing = false, signed = false, last = null;
+  function sizeCanvas() {
+    const r = canvas.getBoundingClientRect();
+    if (!r.width) return;
+    const keep = signed ? canvas.toDataURL() : null;
+    const dpr = Math.max(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.round(r.width * dpr);
+    canvas.height = Math.round(r.height * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.lineWidth = 2.6; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = '#000';
+    if (keep) { const img = new Image(); img.onload = () => ctx.drawImage(img, 0, 0, r.width, r.height); img.src = keep; }
+  }
+  sizeCanvas();
+  let rT; window.addEventListener('resize', () => { clearTimeout(rT); rT = setTimeout(sizeCanvas, 150); });
+  const pt = (e) => { const r = canvas.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
+  canvas.addEventListener('pointerdown', (e) => {
+    e.preventDefault(); canvas.setPointerCapture(e.pointerId);
+    drawing = true; last = pt(e);
+    ctx.beginPath(); ctx.arc(last.x, last.y, 1.3, 0, Math.PI * 2); ctx.fillStyle = '#000'; ctx.fill();
+  });
+  canvas.addEventListener('pointermove', (e) => {
+    if (!drawing) return;
+    const p = pt(e);
+    ctx.beginPath(); ctx.moveTo(last.x, last.y); ctx.lineTo(p.x, p.y); ctx.stroke();
+    last = p;
+    if (!signed) { signed = true; $('sigWrap').classList.add('signed'); clearErr('sig'); }
+  });
+  const end = () => { drawing = false; };
+  canvas.addEventListener('pointerup', end);
+  canvas.addEventListener('pointercancel', end);
+  $('sigClear').addEventListener('click', () => {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    signed = false; $('sigWrap').classList.remove('signed');
+  });
+
+  // 서명 이미지: 여백을 잘라낸 PNG
+  function trimmedSignature() {
+    const w = canvas.width, h = canvas.height;
+    const data = ctx.getImageData(0, 0, w, h).data;
+    let x0 = w, y0 = h, x1 = -1, y1 = -1;
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      if (data[(y * w + x) * 4 + 3] > 10) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+    }
+    if (x1 < 0) return null;
+    const m = 8; x0 = Math.max(0, x0 - m); y0 = Math.max(0, y0 - m); x1 = Math.min(w - 1, x1 + m); y1 = Math.min(h - 1, y1 + m);
+    const c = document.createElement('canvas'); c.width = x1 - x0 + 1; c.height = y1 - y0 + 1;
+    c.getContext('2d').drawImage(canvas, x0, y0, c.width, c.height, 0, 0, c.width, c.height);
+    return c.toDataURL('image/png');
+  }
+
+  // ===== 검증 =====
+  function validate() {
+    const bad = [];
+    const v = (id) => $(id).value.trim();
+    if (!v('dong') || !v('ho')) bad.push('dongho');
+    if (!v('moveIn')) bad.push('moveIn');
+    if (!v('name')) bad.push('name');
+    if (!v('birth')) bad.push('birth');
+    if (v('phone1').replace(/\D/g, '').length < 9) bad.push('phone1');
+    if (v('email') && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v('email'))) bad.push('email');
+    if (!kindVal()) bad.push('kind');
+    if (kindVal() === 'user' && !v('ownerName')) bad.push('ownerName');
+    if (!consentVal('consent1')) bad.push('consent1');
+    if (!consentVal('consent2')) bad.push('consent2');
+    if (!signed) bad.push('sig');
+    document.querySelectorAll('[data-req]').forEach((f) => f.classList.toggle('invalid', bad.includes(f.dataset.req)));
+    if (bad.length) {
+      const first = fld(bad[0]);
+      first.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      const inp = first.querySelector('input'); if (inp) setTimeout(() => inp.focus({ preventScroll: true }), 300);
+    }
+    return bad.length === 0;
+  }
+
+  // ===== PDF 서식 만들기 =====
+  const fmtDate = (iso) => { if (!iso) return ''; const [y, m, d] = iso.split('-'); return `${y}. ${+m}. ${+d}.`; };
+  const box = (on) => `<span class="chk">${on ? '✓' : ''}</span>`;
+
+  function buildSheets(sigUrl) {
+    const g = (id) => esc($(id).value.trim());
+    const family = [...document.querySelectorAll('.fam-item')].map((it) => ({
+      rel: esc(it.querySelector('.famRel').value.trim()), name: esc(it.querySelector('.famName').value.trim()),
+      birth: esc(it.querySelector('.famBirth').value.trim()), phone: esc(it.querySelector('.famPhone').value.trim()),
+    })).filter((f) => f.rel || f.name || f.birth || f.phone);
+    while (family.length < 2) family.push({ rel: '', name: '', birth: '', phone: '' });
+    const isUser = kindVal() === 'user';
+    const c1 = consentVal('consent1'), c2 = consentVal('consent2');
+    const sigImg = `<img src="${sigUrl}" alt="">`;
+    const famRows = family.map((f) => `<tr>
+        <td class="val" style="text-align:center">${f.rel}</td><td class="val" style="text-align:center">${f.name}</td>
+        <td class="val" style="text-align:center">${f.birth}</td><td class="val" style="text-align:center">${f.phone}</td></tr>`).join('');
+    const car = (n) => { const no = g('car' + n), t = g('carType' + n); return `<span class="val">${no}</span>${no || t ? '&nbsp;&nbsp;' : ''}(차종 : <span class="val">${t}</span>${t ? '' : '&nbsp;'.repeat(24)})`; };
+    const vul = (c, n, label) => `${box($(c).checked)}${label} (<span class="val">&nbsp;${$(c).checked ? g(n) : ''}&nbsp;</span>)명`;
+    const pets = petVal() === 'yes';
+    const pet = (c, k, n, label, kl) => `${box(pets && $(c).checked)}${label} : ${kl}(<span class="val">&nbsp;${pets && $(c).checked ? g(k) : ''}&nbsp;</span>),&nbsp; 마리수(<span class="val">&nbsp;${pets && $(c).checked ? g(n) : ''}&nbsp;</span>)`;
+    const dateLine = `${now.getFullYear()} 년&nbsp;&nbsp;&nbsp;&nbsp;${now.getMonth() + 1} 월&nbsp;&nbsp;&nbsp;&nbsp;${now.getDate()} 일`;
+    const signer = `동의자 : <span class="val" style="font-size:14px">${g('name')}</span>&nbsp;&nbsp;&nbsp;<span class="sig-slot">${sigImg}</span>(서명)`;
+    const cols = '<colgroup><col style="width:62px"><col style="width:100px"><col><col style="width:116px"><col style="width:226px"></colgroup>';
+    const rcpt = [...document.querySelectorAll('.rcpt tbody tr')].map((tr) => `<tr>${[...tr.children].map((td) => `<td>${esc(td.textContent)}</td>`).join('')}</tr>`).join('');
+
+    const page1 = `<div class="sheet">
+      <div class="cap">[별지 제1호 서식] <span style="font-weight:400">입주자 명부 (제9조제3항 관련)</span></div>
+      <div class="big-title">입 주 자 명 부</div>
+      <table class="outer">${cols}
+        <tr><td rowspan="6" class="side">세<br>대<br>주</td>
+            <td class="lbl">동 - 호</td><td class="val">${g('dong')}동 ${g('ho')}호</td>
+            <td class="lbl">입 주 일</td><td class="val">${fmtDate($('moveIn').value)}</td></tr>
+        <tr><td class="lbl">성 명</td><td class="val">${g('name')}</td><td class="lbl">생년월일</td><td class="val">${fmtDate($('birth').value)}</td></tr>
+        <tr><td class="lbl">연락처 1</td><td class="val">${g('phone1')}</td><td class="lbl">연락처 2</td><td class="val">${g('phone2')}</td></tr>
+        <tr><td class="lbl">전자우편</td><td colspan="3" class="val">${g('email')}</td></tr>
+        <tr><td rowspan="2" class="lbl">차량번호</td><td colspan="3" style="text-align:center">${car(1)}</td></tr>
+        <tr><td colspan="3" style="text-align:center">${car(2)}</td></tr>
+      </table>
+      <table class="outer" style="border-top:0">${cols}
+        <tr><td rowspan="${family.length + 1}" class="side">세<br>대<br>원</td>
+            <td class="lbl" style="height:40px">세대주와의<br>관 계</td><td class="lbl">성명</td><td class="lbl">생 년</td><td class="lbl">연 락 처</td></tr>
+        ${famRows}
+        <tr><td class="side">취<br>약<br>대<br>상<br>자</td>
+            <td colspan="4" class="ln">
+              ${vul('vOld', 'vOldN', '노인')}&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;${vul('vBaby', 'vBabyN', '영유아')}&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;${vul('vPreg', 'vPregN', '임산부')}<br>
+              ${vul('vDis', 'vDisN', '장애인')}&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;${vul('vEtc', 'vEtcN', '기타')}<br>
+              <span style="font-size:11.5px">※ 화재, 지진 등 긴급한 상황이 발생한 경우 신속한 대피 조치를 위한 정보로서, 기재를 생략할 수 있음</span></td></tr>
+        <tr><td rowspan="2" class="side">가<br>축</td>
+            <td class="lbl">사육 여부</td><td colspan="3">${box(petVal() === 'yes')}예&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;${box(petVal() === 'no')}아니오</td></tr>
+        <tr><td class="lbl">종류 등<br>사육정보</td><td colspan="3" class="ln">
+              ${pet('petDog', 'petDogKind', 'petDogN', '개', '품종')}<br>
+              ${pet('petCat', 'petCatKind', 'petCatN', '고양이', '품종')}<br>
+              ${pet('petEtc', 'petEtcKind', 'petEtcN', '기타', '종류')}</td></tr>
+        <tr><td rowspan="2" class="side">입<br>주<br>현<br>황</td>
+            <td class="lbl">구 분</td>
+            <td colspan="3">${box(kindVal() === 'owner')}소유자<span style="font-size:11px">(소유자의 배우자나 직계존비속 포함)</span>&nbsp;&nbsp;&nbsp;${box(isUser)}사용자<span style="font-size:11px">(전세, 월세, 사택 등)</span></td></tr>
+        <tr><td class="lbl">사용자<br>기재</td>
+            <td colspan="3" class="ln">
+              ○ 소유자 성명 : <span class="val">${isUser ? g('ownerName') : ''}</span><br>
+              ○ 주소 : <span class="val">${isUser ? g('ownerAddr') : ''}</span><br>
+              ○ 전화 : <span class="val">${isUser ? g('ownerPhone') : ''}</span><br>
+              <span style="font-size:11.5px">※ 소유자가 입주자 명부에 정보제공을 동의한 경우 기재</span></td></tr>
+        <tr><td colspan="5" style="padding:14px 16px 10px">
+          <div style="text-align:center;font-size:13px;margin:6px 0 14px">${dateLine}</div>
+          <div style="text-align:right;font-size:13px;line-height:2.6">${signer}</div>
+          <div class="to">판교대방노블랜드아파트 관리주체 귀중</div></td></tr>
+        <tr><td colspan="2" class="lbl">구비서류</td>
+            <td colspan="3">개인정보 수집·이용 및 제공 동의서<br>※ 세대주 및 입주자 명부에 작성된 세대원은 동의서 작성</td></tr>
+      </table>
+      <div class="foot">판교대방노블랜드아파트 관리사무소</div>
+    </div>`;
+
+    const page2 = `<div class="sheet">
+      <div class="cap">[별지 제1호의2 서식] <span style="font-weight:400">개인정보 수집·이용 및 제공 동의서 (제9조제3항 관련)</span></div>
+      <div class="big-title" style="letter-spacing:2px">개인정보 수집·이용 및 제공 동의서</div>
+      <div class="consent-sheet">
+        <p style="margin:0 0 6px">「개인정보보호법」에 따라 아래와 같이 동의를 얻고자 합니다. 아래 사항에 대해 충분히 읽어 보신 후, 동의 여부를 체크 및 서명하여 주시기를 바랍니다.</p>
+        <div class="sec"><div class="sec-h">개인정보 수집 및 이용에 대한 동의</div>
+          <p>• 개인정보 수집·이용 목적 : 공동주택관리법령 및 관리규약, 공동주택 관리에 관계된 법령에 따른 관리주체의 업무수행 및 비상시 연락</p>
+          <p class="ind">- 관리비등의 체납자에 대한 조치, 공동주택관리법령 및 규약 위반자에 대한 조치, 공동주택 관련 시스템에서의 입주자등 관리, 온라인투표 관련 공지 및 투표 실시 등</p>
+          <p class="ind">- 영상정보의 경우 공동주택관리법 시행규칙 제8조제3항 각 호에 정한 경우에만 제공</p>
+          <p>• 수집하는 개인정보 항목 : 성명, 생년월일, 주소, 연락처, 영상정보, 텔레비전수상기 보유 여부</p>
+          <p>• 개인정보 보유·이용 기간 : 입주일로부터 관리비등의 정산을 완료하고 전출한 날까지 보관 후 지체 없이 파기</p>
+          <p>※ 유의사항 : 귀하는 상기 동의서에 동의하지 않을 수 있으나, 동의하지 않는 경우 비상시(차량파손, 급배수 누출 또는 화재 등) 적시에 필요한 조치에 제한이 있을 수 있음을 알려드립니다.</p>
+          <div class="agree">${box(c1 === 'yes')}동의함&nbsp;&nbsp;&nbsp;${box(c1 === 'no')}동의하지 않음</div>
+        </div>
+        <div class="sec"><div class="sec-h">개인정보의 제3자 제공에 대한 동의</div>
+          <p>• 개인정보의 제3자 제공 목적 : 공동주택관리법령 및 관리규약, 공동주택 관리에 관계된 법령에 따른 업무수행 및 비상시 연락</p>
+          <p>• 개인정보를 제공받는 자, 이용 목적, 항목</p>
+          <table class="rt"><colgroup><col style="width:150px"><col><col style="width:190px"></colgroup>
+            <tr><td style="text-align:center">개인정보를 제공 받는 자</td><td style="text-align:center">이용 목적</td><td style="text-align:center">항목</td></tr>${rcpt}</table>
+          <p style="margin-top:4px">※ 유의사항 : 귀하는 상기 동의서에 동의하지 않을 수 있으나, 동의하지 않는 경우 비상시(차량파손, 급배수 누출 또는 화재 등) 적시에 필요한 조치를 받지 못하는 등 피해를 받을 수 있음을 알려드립니다.</p>
+          <div class="agree">${box(c2 === 'yes')}동의함&nbsp;&nbsp;&nbsp;${box(c2 === 'no')}동의하지 않음</div>
+        </div>
+        <p style="font-size:14px;margin:10px 0 6px">본인은 본 "개인정보 수집 및 이용", "개인정보의 제3자 제공" 내용을 읽고 명확히 이해하였으며, 이에 동의합니다.</p>
+        <div style="text-align:center;font-size:13px;margin:8px 0 6px">${dateLine}</div>
+        <div style="text-align:right;font-size:13px;line-height:2.6">${signer}</div>
+        <div class="to">판교대방노블랜드아파트 관리주체 귀중</div>
+      </div>
+      <div class="foot">판교대방노블랜드아파트 관리사무소</div>
+    </div>`;
+    return [page1, page2];
+  }
+
+  let made = null;
+  $('form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (!validate()) return;
+    const btn = $('makePdf');
+    btn.disabled = true; btn.textContent = 'PDF 만드는 중…';
+    try {
+      const host = $('sheetHost');
+      const { jsPDF } = window.jspdf;
+      const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4',
+        encryption: { userPassword: PDF_PASSWORD, ownerPassword: PDF_PASSWORD, userPermissions: ['print'] } });
+      const pw = 210, ph = 297, margin = 6;
+      const pages = buildSheets(trimmedSignature());
+      const imgs = [];
+      for (let i = 0; i < pages.length; i++) {
+        host.innerHTML = pages[i];
+        await Promise.all([...host.querySelectorAll('img')].map((im) => im.complete ? 0 : new Promise((r) => { im.onload = im.onerror = r; })));
+        if (document.fonts && document.fonts.ready) await document.fonts.ready;
+        const shot = await html2canvas(host.firstElementChild, { scale: 2, backgroundColor: '#ffffff', logging: false });
+        let w = pw - margin * 2, h = w * shot.height / shot.width;
+        if (h > ph - margin * 2) { h = ph - margin * 2; w = h * shot.width / shot.height; }
+        const img = shot.toDataURL('image/jpeg', 0.92);
+        if (i) pdf.addPage();
+        pdf.addImage(img, 'JPEG', (pw - w) / 2, margin, w, h);
+        imgs.push(img);
+      }
+      pdf.setProperties({ title: '입주자 명부', creator: '판교대방노블랜드 관리사무소' });
+      const t = new Date();
+      const safeName = $('name').value.trim().replace(/[\\/:*?"<>|\s_]+/g, '').slice(0, 20);
+      const fname = `${String(t.getFullYear()).slice(2)}${pad(t.getMonth() + 1)}${pad(t.getDate())}_${$('dong').value}동_${$('ho').value}호_${safeName}_${pad(t.getHours())}${pad(t.getMinutes())}${pad(t.getSeconds())}.pdf`;
+      made = { fname, b64: pdf.output('datauristring').split(',')[1] };
+      $('upload').disabled = false; $('upload').textContent = '관리사무소 제출 (업로드)';
+      $('upStatus').textContent = ''; $('upStatus').className = '';
+      $('preview').innerHTML = imgs.map((src, i) => `<img src="${src}" alt="미리보기 ${i + 1}쪽">`).join('');
+      $('form').style.display = 'none';
+      $('result').classList.add('show');
+      window.scrollTo({ top: 0 });
+      host.innerHTML = '';
+    } catch (err) {
+      console.error(err);
+      alert('PDF를 만드는 중 문제가 생겼습니다. 다시 시도해 주세요.');
+    } finally {
+      btn.disabled = false; btn.textContent = 'PDF 만들기';
+    }
+  });
+  $('upload').addEventListener('click', async () => {
+    const st = $('upStatus'), ub = $('upload');
+    if (!made) return;
+    if (!UPLOAD_URL) { st.className = 'fail'; st.textContent = '업로드 주소가 아직 설정되지 않았습니다. 관리사무소에 문의해 주세요.'; return; }
+    ub.disabled = true; ub.textContent = '제출하는 중…';
+    st.className = 'busy'; st.textContent = '관리사무소로 보내고 있습니다. 잠시만 기다려 주세요.';
+    try {
+      const res = await fetch(UPLOAD_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ filename: made.fname, pdf: made.b64 }),
+      });
+      const out = await res.json();
+      if (!out.ok) throw new Error(out.error || 'upload failed');
+      st.className = 'ok'; st.textContent = `제출되었습니다. (파일: ${out.name || made.fname})`;
+      ub.textContent = '제출 완료';
+    } catch (err) {
+      console.error(err);
+      st.className = 'fail'; st.textContent = '제출하지 못했습니다. 인터넷 연결을 확인하고 다시 눌러 주세요.';
+      ub.disabled = false; ub.textContent = '다시 제출하기';
+    }
+  });
+
+  // 테스트 작성: 예시 내용과 예시 서명을 채운다
+  $('testFill').addEventListener('click', () => {
+    const set = (id, v) => { $(id).value = v; };
+    set('dong', '101'); set('ho', '1203'); set('moveIn', todayIso); set('name', '홍길동');
+    set('birth', '1980-05-17'); set('phone1', '010-1234-5678'); set('phone2', ''); set('email', 'hong@example.com');
+    set('car1', '12가3456'); set('carType1', '쏘나타'); set('car2', ''); set('carType2', '');
+    fam.innerHTML = '';
+    [['배우자', '김영희', '1982', '010-2345-6789'], ['자녀', '홍철수', '2010', '']].forEach((f, i) => {
+      addFamily(false);
+      const it = fam.querySelectorAll('.fam-item')[i];
+      it.querySelector('.famRel').value = f[0]; it.querySelector('.famName').value = f[1];
+      it.querySelector('.famBirth').value = f[2]; it.querySelector('.famPhone').value = f[3];
+    });
+    ['vOld', 'vBaby', 'vPreg', 'vDis', 'vEtc'].forEach((c) => { $(c).checked = false; $(c + 'N').value = ''; });
+    $('vBaby').checked = true; set('vBabyN', '1');
+    document.querySelector('input[name=petYn][value=yes]').checked = true;
+    $('petBox').classList.add('show');
+    ['petDog', 'petCat', 'petEtc'].forEach((c) => { $(c).checked = false; $(c + 'Kind').value = ''; $(c + 'N').value = ''; });
+    $('petDog').checked = true; set('petDogKind', '말티즈'); set('petDogN', '1');
+    document.querySelector('input[name=kind][value=user]').checked = true;
+    $('ownerBox').classList.add('show');
+    set('ownerName', '이소유'); set('ownerPhone', '010-9876-5432'); set('ownerAddr', '경기도 성남시 분당구 예시로 00');
+    document.querySelector('input[name=consent1][value=yes]').checked = true;
+    document.querySelector('input[name=consent2][value=yes]').checked = true;
+    updateSigFor();
+    // 예시 서명
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    const r = canvas.getBoundingClientRect();
+    ctx.beginPath();
+    for (let i = 0; i <= 60; i++) {
+      const x = r.width * 0.2 + i * (r.width * 0.6 / 60), y = r.height * 0.55 + Math.sin(i / 4) * r.height * 0.18;
+      i ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
+    }
+    ctx.stroke();
+    signed = true; $('sigWrap').classList.add('signed');
+    document.querySelectorAll('[data-req]').forEach((f) => f.classList.remove('invalid'));
+    $('makePdf').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  });
+
+  $('edit').addEventListener('click', () => {
+    $('result').classList.remove('show');
+    $('form').style.display = '';
+    sizeCanvas();
+  });
+})();
+</script>
+</body>
+</html>
