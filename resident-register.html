@@ -81,6 +81,13 @@
   .rcpt th, .rcpt td { border: 1px solid #c9d0d8; padding: 4px 6px; text-align: left; vertical-align: top; }
   .rcpt th { background: #eef2f6; }
   #preview img { width: 100%; border: 1px solid var(--line); border-radius: 6px; margin-bottom: 12px; }
+  #doneModal { position: fixed; inset: 0; background: rgba(15, 23, 32, .55); display: none; align-items: center; justify-content: center; padding: 20px; z-index: 100; }
+  #doneModal.show { display: flex; }
+  #doneModal .box { background: #fff; border-radius: 14px; padding: 28px 24px 22px; max-width: 420px; width: 100%; text-align: center; box-shadow: 0 10px 40px rgba(0,0,0,.25); }
+  #doneModal .icon { font-size: 48px; line-height: 1; color: #1f7a3d; margin-bottom: 10px; }
+  #doneModal h3 { margin: 0 0 8px; font-size: 26px; color: var(--ink); }
+  #doneModal p { margin: 0 0 20px; font-size: 19px; color: var(--muted); word-break: break-all; }
+  #doneModal button { width: 100%; background: var(--accent); border-color: var(--accent); color: #fff; font-size: 24px; font-weight: 700; padding: 14px; }
   #result { display: none; }
   #result.show { display: block; }
   .notice { font-size: 19px; color: var(--muted); }
@@ -302,6 +309,15 @@
     <div id="preview" aria-label="작성된 서류 미리보기"></div>
   </section>
 </main>
+
+<div id="doneModal" role="dialog" aria-modal="true" aria-labelledby="doneTitle">
+  <div class="box">
+    <div class="icon" aria-hidden="true">&#10004;</div>
+    <h3 id="doneTitle">제출이 완료되었습니다</h3>
+    <p id="doneMsg">관리사무소에 입주자명부가 제출되었습니다.</p>
+    <button type="button" id="doneOk">확인 (OK)</button>
+  </div>
+</div>
 
 <div id="sheetHost" aria-hidden="true"></div>
 
@@ -651,6 +667,9 @@
       if (!out.ok) throw new Error(out.error || 'upload failed');
       st.className = 'ok'; st.textContent = `제출되었습니다. (파일: ${out.name || made.fname})`;
       ub.textContent = '제출 완료';
+      $('doneMsg').textContent = `관리사무소에 입주자명부가 제출되었습니다. (파일: ${out.name || made.fname})`;
+      $('doneModal').classList.add('show');
+      $('doneOk').focus();
     } catch (err) {
       console.error(err);
       st.className = 'fail'; st.textContent = '제출하지 못했습니다. 인터넷 연결을 확인하고 다시 눌러 주세요.';
@@ -702,6 +721,15 @@
     document.querySelectorAll('[data-req]').forEach((f) => f.classList.remove('invalid'));
     $('makePdf').scrollIntoView({ behavior: 'smooth', block: 'center' });
   }
+
+  // 제출 완료 팝업의 확인: 작성 내용을 지우고, 이 페이지를 기록에서 빼고 처음 화면으로
+  $('doneOk').addEventListener('click', () => {
+    made = null;
+    $('preview').innerHTML = '';
+    $('form').reset();
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    location.replace('./');
+  });
 
   $('edit').addEventListener('click', () => {
     $('result').classList.remove('show');
