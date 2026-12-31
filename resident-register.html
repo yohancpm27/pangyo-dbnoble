@@ -184,7 +184,7 @@
     </section>
 
     <section class="card">
-      <h2>가축</h2>
+      <h2>반려동물</h2>
       <label class="f">사육 여부</label>
       <div class="choices">
         <label class="choice"><input type="radio" name="petYn" value="yes"> 예</label>
@@ -288,11 +288,11 @@
       <p class="notice">작성일: <span id="today"></span></p>
     </section>
 
-    <button type="submit" class="primary" id="makePdf">PDF 만들기</button>
+    <button type="submit" class="primary" id="makePdf">작성 완료</button>
   </form>
 
   <section class="card" id="result" style="margin-top:16px">
-    <h2>PDF가 만들어졌습니다</h2>
+    <h2>작성이 완료되었습니다</h2>
     <p class="notice">아래 미리보기에서 내용을 확인한 뒤 <b>관리사무소 제출</b>을 눌러 주세요.</p>
     <div class="btns" style="margin-bottom:8px">
       <button type="button" class="upload" id="upload">관리사무소 제출 (업로드)</button>
@@ -361,7 +361,7 @@
   const consentVal = (n) => (document.querySelector(`input[name=${n}]:checked`) || {}).value;
   function updateSigFor() {}
 
-  // 가축: 사육 '예'일 때 사육정보
+  // 반려동물: 사육 '예'일 때 사육정보
   const petVal = () => (document.querySelector('input[name=petYn]:checked') || {}).value;
   document.querySelectorAll('input[name=petYn]').forEach((el) => el.addEventListener('change', () => {
     $('petBox').classList.toggle('show', petVal() === 'yes');
@@ -534,7 +534,7 @@
               ${vul(oldCount, '노인')}&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;${vul(babyCount, '영유아')}&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;${vul(disCount, '장애인')}&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;${vul(0, '기타')}<br>
               <span style="font-size:11.5px">* 세대원 성명 옆 * 표시는 장애인</span><br>
               <span style="font-size:11.5px">※ 화재, 지진 등 긴급한 상황이 발생한 경우 신속한 대피 조치를 위한 정보로서, 기재를 생략할 수 있음</span></td></tr>
-        <tr><td rowspan="2" class="side">가<br>축</td>
+        <tr><td rowspan="2" class="side">반<br>려<br>동<br>물</td>
             <td class="lbl">사육 여부</td><td colspan="3">${box(petVal() === 'yes')}예&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;${box(petVal() === 'no')}아니오</td></tr>
         <tr><td class="lbl">종류 등<br>사육정보</td><td colspan="3" class="ln">
               ${pet('petDog', 'petDogKind', 'petDogN', '개', '품종')}<br>
@@ -595,7 +595,7 @@
     e.preventDefault();
     if (!validate()) return;
     const btn = $('makePdf');
-    btn.disabled = true; btn.textContent = 'PDF 만드는 중…';
+    btn.disabled = true; btn.textContent = '처리하는 중…';
     try {
       const host = $('sheetHost');
       const { jsPDF } = window.jspdf;
@@ -632,7 +632,7 @@
       console.error(err);
       alert('PDF를 만드는 중 문제가 생겼습니다. 다시 시도해 주세요.');
     } finally {
-      btn.disabled = false; btn.textContent = 'PDF 만들기';
+      btn.disabled = false; btn.textContent = '작성 완료';
     }
   });
   $('upload').addEventListener('click', async () => {
